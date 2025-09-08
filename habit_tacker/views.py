@@ -1,27 +1,53 @@
-from rest_framework import viewsets, permissions
+from rest_framework import generics
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from habit_tacker.models import Habit
 from habit_tacker.serializers import HabitSerializer
 from habit_tacker.paginators import CustomPageNumberPagination
+from users.permissions import IsOwner
 
 
-class HabitViewSet(viewsets.ModelViewSet):
-    """Представление для привычки"""
-
-    queryset = Habit.objects.all()
+class HabitsCreateAPIView(generics.CreateAPIView):
     serializer_class = HabitSerializer
+    queryset = Habit.objects.all()
+    permission_classes = (IsAuthenticated,)
+
+    def perform_create(self, serializer):
+        habit = serializer.save()
+        habit.user = self.request.user
+        habit.save()
+
+
+class HabitsListAPIView(generics.ListAPIView):
+    serializer_class = HabitSerializer
+    queryset = Habit.objects.all()
+    permission_classes = (IsAuthenticated,)
     pagination_class = CustomPageNumberPagination
 
     def get_queryset(self):
-        # Публичные привычки доступны всем
-        public_habits = Habit.objects.filter(is_public=True)
+        queryset = self.queryset.filter(user=self.request.user)
+        return queryset
 
-        # Привычки текущего пользователя
-        user_habits = self.request.user.habits.all()
 
-        # Объединяем и удаляем дубликаты
-        return (public_habits | user_habits).distinct()
+class HabitsRetrieveAPIView(generics.RetrieveAPIView):
+    serializer_class = HabitSerializer
+    queryset = Habit.objects.all()
+    permission_classes = (IsAuthenticated, IsOwner)
 
-    def perform_create(self, serializer):
-        serializer.save(
-            user=self.request.user
-        )  # Устанавливаем текущего пользователя как создателя привычки
+
+class HabitsUpdateAPIView(generics.UpdateAPIView):
+    serializer_class = HabitSerializer
+    queryset = Habit.objects.all()
+    permission_classes = (IsAuthenticated, IsOwner)
+
+
+class HabitsDestroyAPIView(generics.DestroyAPIView):
+    serializer_class = HabitSerializer
+    queryset = Habit.objects.all()
+    permission_classes = (IsAuthenticated, IsOwner)
+
+
+class HabitsPublicListAPIView(generics.ListAPIView):
+    serializer_class = HabitSerializer
+    queryset = Habit.objects.filter(is_public=True)
+    permission_classes = (AllowAny,)
+    pagination_class = CustomPageNumberPagination

@@ -1,30 +1,21 @@
-from django.core.exceptions import ValidationError
-from django.utils.translation import gettext_lazy as _
-from habit_tacker.models import Habit
+from rest_framework import serializers
 
 
-def validate_linked_or_reward(habit):
-    if habit.linked_habit and habit.reward:
-        raise ValidationError(_('Нельзя одновременно указывать связанную привычку и вознаграждение'))
+class HabitsValidator:
+    def __init__(self, field):
+        self.field = field
 
-
-def validate_execution_time(habit):
-    if habit.execution_time > 120:
-        raise ValidationError(_('Время выполнения не может превышать 120 секунд'))
-
-
-def validate_linked_habit(habit):
-    if habit.linked_habit:
-        if not habit.linked_habit.pleasant_habit:
-            raise ValidationError(_('Связанные привычки должны быть приятными'))
-
-
-def validate_pleasant_habit(habit):
-    if habit.pleasant_habit:
-        if habit.reward or habit.linked_habit:
-            raise ValidationError(_('У приятной привычки не может быть вознаграждения или связанной привычки'))
-
-
-def validate_frequency(habit):
-    if habit.frequency < 1 or habit.frequency > 7:
-        raise ValidationError(_('Частота выполнения должна быть от 1 до 7 дней'))
+    def __call__(self, value):
+        if value["pleasant_habit"]:
+            if value["linked_habit"] or value["reward"]:
+                raise serializers.ValidationError(
+                    "У приятной привычки не может быть связанной привычки или вознаграждения")
+            if value["linked_habit"] and value["reward"]:
+                raise serializers.ValidationError(
+                    "Может быть связанная привычка или вознаграждение")
+            if value["execution_time"] > 2:
+                raise serializers.ValidationError(
+                    "Длительность привычки не может превышать 2 минуты")
+            if not value["linked_habit"].pleasant_habit:
+                raise serializers.ValidationError(
+                    "Связанные привычки = приятные привычки")

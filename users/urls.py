@@ -1,16 +1,19 @@
+from rest_framework.permissions import AllowAny
+
+from users.apps import UsersConfig
+
 from django.urls import path
-from users.views import (
-    UserRegistrationView,
-    UserLoginView,
-    UserHabitListView,
-    PublicHabitListView,
-    HabitDetailView,
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
 )
 
+from users.views import UserCreateApiView
+
+app_name = UsersConfig.name
+
 urlpatterns = [
-    path("register/", UserRegistrationView.as_view(), name="register"),
-    path("login/", UserLoginView.as_view(), name="login"),
-    path("habits/", UserHabitListView.as_view(), name="user_habits"),
-    path("public_habits/", PublicHabitListView.as_view(), name="public_habits"),
-    path("habits/<int:pk>/", HabitDetailView.as_view(), name="habit_detail"),
+    path('register/', UserCreateApiView.as_view(permission_classes=(AllowAny,)), name='register'),
+    path('token/', TokenObtainPairView.as_view(permission_classes=(AllowAny,)), name='token_obtain_pair'),
+    path('token/refresh/', TokenRefreshView.as_view(permission_classes=(AllowAny,)), name='token_refresh'),
 ]

@@ -3,12 +3,7 @@ from django.contrib.auth.models import AbstractUser
 
 
 class User(AbstractUser):
-    username = models.CharField(
-        unique=True,
-        blank=True,
-        null=True,
-        verbose_name="Имя пользователя"
-    )
+    username = None
 
     email = models.EmailField(
         unique=True,
@@ -35,6 +30,13 @@ class User(AbstractUser):
         blank=True,
         null=True,
         verbose_name="Аватарка"
+    )
+
+    tg_chat_id = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        verbose_name="Телеграмм chat id"
     )
 
     USERNAME_FIELD = "email"
