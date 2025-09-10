@@ -14,7 +14,7 @@ def check_habits():
     habits_to_remind = Habit.objects.filter(time=current_time, user__is_active=True)
 
     for habit in habits_to_remind:
-        chat_id = habit.user.tg_chat_idd
+        chat_id = habit.user.tg_chat_id
         message = f"Время выполнять привычку: {habit.action} в {habit.place}!"
 
         send_telegram_notification.delay(chat_id, message)
