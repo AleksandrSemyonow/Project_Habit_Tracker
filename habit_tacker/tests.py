@@ -26,6 +26,7 @@ class HabitsTestCase(APITestCase):
         url = reverse("habit_tacker:habits_create",)
 
         data = {
+            "name": "Утренняя зарядка ",
             "place": "Home",
             "time": "12:00:00",
             "action": "Зарядка",
@@ -34,8 +35,13 @@ class HabitsTestCase(APITestCase):
 
         response = self.client.post(url, data)
 
+        if response.status_code == 400:
+            print(response.data)  # выведем ошибки валидации
+
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Habit.objects.count(), 2)
+
+        print(response.json())
 
     def test_habits_update(self):
         url = reverse("habit_tacker:habits_update", args=(self.habit.pk,))
